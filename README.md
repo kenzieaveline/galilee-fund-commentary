@@ -1,6 +1,6 @@
 # Monthly fund commentary assistant (prototype)
 
-Galilee Internship Programme 2027, pre-interview assignment, **Task 3**. Kenzie Aveline.
+Galilee Internship Programme 2027, pre-interview assignment, **Task 3**. 
 
 **The problem:** every fund needs a monthly factsheet commentary. With seven funds and a lean team, writing them is slow and repetitive, and two errors matter a lot: a wrong figure, or wording a regulator would object to (promising returns, sounding like advice).
 
