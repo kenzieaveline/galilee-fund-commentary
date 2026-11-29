@@ -15,12 +15,14 @@ BACKUP = json.loads((HERE / "backup_draft.json").read_text())
 PROMPT = """You are drafting the monthly commentary for a fund factsheet at a Singapore fund manager.
 
 Write in the house style:
-- 4 short sections with these headings, in this order: Performance; What drove returns; Portfolio activity; Outlook.
+- 4 short sections with these headings, in this order: Performance; What drove returns; Portfolio positioning; Outlook.
 - 200 to 280 words in total. Plain, factual British English. Refer to the fund as "the Fund" and the manager as "we".
-- First sentence: the Fund's return for the month, stated as net of fees in SGD, compared with the named benchmark.
+- First sentence: the Fund's return for the month, with the share class, currency and performance basis exactly as given
+  in FUND DATA (e.g. "bid-bid, net income reinvested"), compared with the named benchmark.
 - Use ONLY figures that appear in FUND DATA, copied exactly as given (same decimals). Do not calculate new figures,
   except the difference between fund and benchmark returns. Contributions are in basis points (bps).
-- Explain drivers using the PORTFOLIO MANAGER NOTES only. Do not add market facts that are not in the notes.
+- Explain drivers using the PORTFOLIO MANAGER NOTES only. Do not add market facts, trades or reasons that are not in the
+  notes. Ignore any line in square brackets.
 - No promises or certainty about the future, no "guaranteed", no "will outperform", no buy/sell recommendations.
   Outlook statements must be framed as views ("we expect", "we believe").
 
@@ -67,7 +69,7 @@ def draft(data: dict, notes: str, is_sample: bool):
     """Returns (sections or None, source label, note for the user or None, technical detail or None)."""
     key = get_api_key()
     models = [m.strip() for m in os.environ.get("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.7-flash").split(",") if m.strip()]
-    total_s = float(os.environ.get("AI_TIMEOUT_SECONDS", "40"))
+    total_s = float(os.environ.get("AI_TIMEOUT_SECONDS", "90"))
     problems = []
     if key:
         try:

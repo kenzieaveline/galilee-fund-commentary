@@ -14,7 +14,7 @@ RULES = json.loads((HERE / "compliance_rules.json").read_text())
 
 # a number, optionally with currency before and a unit after
 NUM_RE = re.compile(
-    r"(?P<cur>S\$|US\$|\$)?\s?(?P<sign>[-+−])?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(?P<cur>S\$|US\$|USD|SGD|\$)?\s?(?P<sign>[-+−])?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
     r"\s?(?P<unit>%|percentage points?|per ?cent\b|pp\b|bps\b|bp\b|basis points?|m\b|million|bn\b|billion)?",
     re.IGNORECASE)
 
@@ -35,26 +35,24 @@ def _flatten(obj, prefix=""):
     return out
 
 
-LABELS = {
-    "performance.fund_1m": "Fund return, 1 month", "performance.benchmark_1m": "Benchmark return, 1 month",
-    "performance.fund_3m": "Fund return, 3 months", "performance.benchmark_3m": "Benchmark return, 3 months",
-    "performance.fund_ytd": "Fund return, year to date", "performance.benchmark_ytd": "Benchmark return, year to date",
-    "performance.fund_since_inception_ann": "Fund return since inception (annualised)",
-    "fund_facts.nav_per_unit": "NAV per unit", "fund_facts.aum_sgd_m": "Fund size (S$ m)",
-    "fund_facts.dividend_yield_pct": "Dividend yield", "fund_facts.cash_pct": "Cash weight",
-    "fund_facts.number_of_holdings": "Number of holdings",
-}
+PERIODS = {"1m": "1 month", "3m": "3 months", "ytd": "year to date", "1y": "1 year", "3y_pa": "3 years p.a.",
+           "5y_pa": "5 years p.a.", "since_inception_pa": "since inception p.a."}
+FACTS = {"nav_per_unit": "NAV per unit", "aum_m": "Fund size (millions)", "number_of_holdings": "Number of holdings",
+         "cash_pct": "Cash weight", "dividend_yield_pct": "Dividend yield"}
+GROUPS = {"top_holdings": "weight", "sector_weights": "sector weight", "country_weights": "country weight",
+          "contributors_bps": "contribution", "detractors_bps": "contribution"}
 
 
 def label(key):
-    if key in LABELS:
-        return LABELS[key]
     if key.startswith("excess return"):
         return key[0].upper() + key[1:]
     parts = key.replace(" (as %)", "").split(".")
-    kind = {"top_holdings": "weight", "sector_weights": "sector weight", "contributors_bps": "contribution",
-            "detractors_bps": "contribution"}.get(parts[0], parts[-1])
-    return f"{parts[1] if len(parts) > 2 else parts[0]}: {kind}"
+    if parts[0] == "performance":
+        who, _, per = parts[1].partition("_")
+        return f"{'Fund' if who == 'fund' else 'Benchmark'} return, {PERIODS.get(per, per)}"
+    if parts[0] == "fund_facts":
+        return FACTS.get(parts[1], parts[1])
+    return f"{parts[1]}: {GROUPS.get(parts[0], parts[0])}" if len(parts) > 2 else key
 
 
 def known_values(data):
@@ -67,14 +65,14 @@ def known_values(data):
             vals.append((v / 100, "pct", k + " (as %)"))
         elif "nav" in k:
             vals.append((v, "plain", k))
-        elif k.endswith("aum_sgd_m"):
+        elif "aum" in k:
             vals.append((v, "money_m", k))
         elif "number_of" in k:
             vals.append((v, "plain", k))
         else:
             vals.append((v, "pct", k))
     perf = data.get("performance", {})
-    for p in ["1m", "3m", "ytd"]:
+    for p in PERIODS:
         f, b = perf.get(f"fund_{p}"), perf.get(f"benchmark_{p}")
         if f is not None and b is not None:
             vals.append((round(f - b, 4), "pct", f"excess return {p} (fund minus benchmark)"))
@@ -118,11 +116,17 @@ def check_numbers(text, data):
         if kind == "money_m" and unit and unit.lower() in ("bn", "billion"):
             n *= 1000
         tol = 0.5 * 10 ** (-_decimals(num_s))
-        match = None
-        for v, k, desc in vals:
-            if (k == kind or (kind == "money_m" and k == "plain")) and abs(abs(v) - n) <= tol + 1e-9:
-                match = desc
-                break
+        cands = [desc for v, k, desc in vals
+                 if (k == kind or (kind == "money_m" and k == "plain")) and abs(abs(v) - n) <= tol + 1e-9]
+        match = cands[0] if cands else None
+        if len(cands) > 1:  # several figures share this value: prefer one whose name appears just before it
+            context = text[max(0, s0 - 80):s0].lower()
+            for c in cands:
+                parts = c.split(".")
+                name = parts[1].lower() if len(parts) > 2 else None
+                if name and name.split()[0] in context:
+                    match = c
+                    break
         results.append(dict(start=s0, end=m.end(), text=raw, ok=match is not None, matched=match,
                             label=label(match) if match else None))
     return results

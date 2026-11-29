@@ -1,6 +1,6 @@
-- Asian equities fell in Nov as US rate expectations rose after hawkish Fed minutes; strong USD hit North Asian tech
-- Fund down but beat benchmark: banks helped (higher rates support margins), defensive telcos held up
-- DBS and Singtel best contributors; Samsung and Tencent biggest detractors
-- Trimmed Samsung on memory pricing worries, added to DBS
-- Cash raised to 6.5% so we can buy quality names on weakness
-- Outlook: cautious, expect volatility while Fed keeps hiking into 2027. Focus on dividend payers with strong balance sheets
+[Illustrative notes for this demo, based on public news reports. Not Eastspring's views.]
+- Asia Pacific ex Japan equities fell sharply in October as worries about AI spending and big tech cash burn hit tech-linked stocks; foreign investors pulled money out of Asian markets
+- South Korea and Taiwan were hit hardest; memory chip makers such as Samsung Electronics and SK Hynix were among the biggest fallers
+- Fund fell slightly more than the benchmark because of its large weight in information technology, including TSMC, Samsung Electronics and SK Hynix among its top holdings
+- Year to date the fund remains ahead of the benchmark
+- Outlook: expect volatility to continue while questions over AI spending and the US midterm elections persist; stay focused on companies with sustainable dividends and strong balance sheets

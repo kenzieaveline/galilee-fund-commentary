@@ -1,6 +1,6 @@
 {
   "_note": "Illustrative wording rules for investor communications. A real version would be set and reviewed by Galilee's compliance team.",
-  "disclaimer": "This document is for information only and does not constitute an offer or solicitation to buy or sell any investment. Past performance is not necessarily indicative of future performance. The value of units and any income from them may fall as well as rise. Performance is shown in SGD, net of fees, with dividends reinvested. Investors should read the offering documents before investing.",
+  "disclaimer": "This document is for information only and does not constitute an offer or solicitation to buy or sell any investment. Past performance is not necessarily indicative of future performance. The value of units and any income from them may fall as well as rise. Investors should read the offering documents before investing.",
   "rules": [
     {
       "pattern": "\\bguarantee(d|s)?\\b",
@@ -54,8 +54,8 @@
   ],
   "required_phrases": [
     {
-      "pattern": "net of fees",
-      "label": "States that returns are net of fees"
+      "pattern": "bid-bid|NAV[- ]to[- ]NAV|net of fees",
+      "label": "States the performance basis (e.g. bid-bid)"
     }
   ]
 }
