@@ -1,0 +1,61 @@
+{
+  "_note": "Illustrative wording rules for investor communications. A real version would be set and reviewed by Galilee's compliance team.",
+  "disclaimer": "This document is for information only and does not constitute an offer or solicitation to buy or sell any investment. Past performance is not necessarily indicative of future performance. The value of units and any income from them may fall as well as rise. Performance is shown in SGD, net of fees, with dividends reinvested. Investors should read the offering documents before investing.",
+  "rules": [
+    {
+      "pattern": "\\bguarantee(d|s)?\\b",
+      "severity": "block",
+      "message": "Never imply returns are guaranteed."
+    },
+    {
+      "pattern": "\\brisk[- ]free\\b|\\bno risk\\b|\\bcan(no|')t lose\\b",
+      "severity": "block",
+      "message": "Never describe an investment as risk-free."
+    },
+    {
+      "pattern": "\\bwill (continue to )?(outperform|beat|deliver|rise|recover|generate)\\b",
+      "severity": "block",
+      "message": "Predicts future performance as a certainty. Use 'we expect' or 'we believe' instead."
+    },
+    {
+      "pattern": "\\b(certain(ly)?|definitely|sure to|confident (that )?the fund will)\\b",
+      "severity": "block",
+      "message": "Overly certain language about the future."
+    },
+    {
+      "pattern": "\\b(we|you|investors) (should )?(buy|sell)\\b|\\brecommend(s|ed|ation)?\\b|\\bstrong buy\\b",
+      "severity": "flag",
+      "message": "Could read as an investment recommendation. Investor letters describe the portfolio, not advice."
+    },
+    {
+      "pattern": "\\b(best|top)[- ]performing fund\\b|\\bnumber one\\b|\\b#1\\b",
+      "severity": "flag",
+      "message": "Superlative claim: needs a named, dated source or should be removed."
+    },
+    {
+      "pattern": "\\bwe expect\\b|\\bwe believe\\b|\\boutlook\\b|\\bforecast\\b",
+      "severity": "info",
+      "message": "Forward-looking view: fine, covered by the standard disclaimer added below."
+    }
+  ],
+  "required_facts": [
+    {
+      "field": "performance.fund_1m",
+      "label": "Fund return for the month"
+    },
+    {
+      "field": "performance.benchmark_1m",
+      "label": "Benchmark return for the month"
+    },
+    {
+      "field": "performance.fund_ytd",
+      "label": "Fund year-to-date return"
+    }
+  ],
+  "required_phrases": [
+    {
+      "pattern": "net of fees",
+      "label": "States that returns are net of fees"
+    }
+  ]
+}
